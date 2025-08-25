@@ -1,112 +1,113 @@
+"""
+===============================================================================
+                            UNIVERSIDAD DE GUADALAJARA
+===============================================================================
+Actividad 3: Regresión lineal simple
+Implementación usando Scikit-Learn
+Ingeniería en Computación
+Aprendizaje Máquina
+Sección D02
+Profesora: María Fernanda López Aramburo
+
+INTEGRANTES DEL EQUIPO:
+- Barragán Gradilla Alvaro               Código: 223991535
+- Nancy Margarita Hernández Valderrábano Código: 220932465  
+- León Knight Daniel                     Código: 223992825
+
+Fecha: Domingo 24 de agosto de 2025
+===============================================================================
+"""
+
 from sklearn.linear_model import LinearRegression
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import mean_squared_error, r2_score
 import numpy as np
 import matplotlib.pyplot as plt
 import pandas as pd
+import random
 
 
-print("=== Regresión Lineal Simple con Scikit-Learn ===")
 
-# Variables
-#Independiente (x)
-x = np.array([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]) 
-# Reshape for sklearn - IMPORTANT: assign the result back to x
-x = x.reshape(-1, 1)
-#Ejemplo de funcionamiento de reshape
-# [[ 1]
-#  [ 2]
-#  [ 3]
-#  [ 4]
-#  [ 5]
-#  [ 6]
-#  [ 7]
-#  [ 8]
-#  [ 9]
-#  [10]
-#  [11]
-#  [12]]
-#Dependiente (y)
-y = np.array([12,14,17,19,22,25,27,30,32,35,42,44,46,48,51,55])
-n = len(x)
-print(f"Datos cargados: {n} puntos")
-print(f"Forma de X: {x.shape}")
-print(f"Forma de y: {y.shape}")
+print("=== Regresión Lineal Simple ===")
 
-#DImplementacion de linearModel
-#class sklearn.linear_model.LinearRegression(*, fit_intercept=True, 
-# copy_X=True, tol=1e-06, n_jobs=None, positive=False)[source]
+# Datos de ejemplo: años de experiencia vs salario
+experiencia = np.array([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15])
+salario = np.array([12,14,17,19,22,25,27,30,32,35,42,44,46,48,51,55])
 
-# Implementar el modelo usando LinearRegression() de Scikit-learn.
-# Llenar los datos en el modelo usando fit()
-model = LinearRegression()
-model.fit(x, y)
-r2_full = model.score(x, y)  # R^2 en todos los datos
-print(f"R² en datos completos: {r2_full:.4f}")
-print(f"Coeficiente: {model.coef_[0]:.4f}")
-print(f"Intercepto: {model.intercept_:.4f}")
+# convertir a 2D para sklearn
+X = experiencia.reshape(-1, 1)
+y = salario
 
+#Mostar datos
+print(f"Datos cargados: {len(X)} puntos")
+print(f"Experiencia: {experiencia.min()} a {experiencia.max()} años")
+print(f"Salario: {salario.min()} a {salario.max()} mil MXN")
 
-# o Dividir el conjunto de datos en 80% entrenamiento y 20% prueba.
-X_train, X_test, y_train, y_test = train_test_split(x, y, test_size=0.2, random_state=42)
-# Returns
-# splitting : list, length=2 * len(arrays)
-# List containing train-test split of inputs.
-#Comparar los resultados obtenidos manualmente con los del modelo
-yPrediccion = model.predict(X_test)
-# Calcular metricas de desempeño (MSE y R2)
-mse = mean_squared_error(y_test, yPrediccion)
-r2 = r2_score(y_test, yPrediccion)
-print(f"MSE: {mse}, R2: {r2}")
-#obtenido con Scikit-learn.
-# Graficar los datos iniciales, diferenciando con colores los conjuntos de
-# entrenamiento y prueba.
-plt.scatter(X_train, y_train, color='black', label='Entrenamiento')
-plt.scatter(X_test, y_test, color='blue', label='Prueba')
-plt.plot(x, model.predict(x), color='red', label='Modelo Ajustado')
-plt.xlabel('X')
-plt.ylabel('y')
-plt.title('Regresión Lineal Simple con Scikit-Learn')
+# Crear y entrenar el modelo
+modelo = LinearRegression()
+modelo.fit(X, y)
+
+print(f"\nModelo entrenado:")
+print(f"Pendiente: {modelo.coef_[0]:.2f}")
+print(f"Interseccion: {modelo.intercept_:.2f}")
+print(f"Ecuacion: y = {modelo.coef_[0]:.2f}x + {modelo.intercept_:.2f}")
+
+# Dividir datos en entrenamiento y prueba (80/20)
+
+#nRand = random.randint(0, 4294967295)  # Generar número aleatorio entre 0 y 2949
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+# Hacer predicciones
+predicciones = modelo.predict(X_test)
+
+# Calcular metricas de errores
+mse = mean_squared_error(y_test, predicciones)
+r2 = r2_score(y_test, predicciones)
+
+print(f"\nResultados:")
+print(f"MSE: {mse:.2f}")
+print(f"R²: {r2:.4f}")
+
+plt.scatter(X_train, y_train, color='blue', label='Entrenamiento', alpha=0.7)
+plt.scatter(X_test, y_test, color='red', label='Prueba', alpha=0.7)
+plt.xlabel('Años de Experiencia')
+plt.ylabel('Salario (miles MXN)')
+plt.title('Datos sin Predicción')
 plt.legend()
+plt.grid(True, alpha=0.3)
 plt.show()
-# Al final mostrar en otro gráfico los datos junto con la recta ajustada del modelo.
 
+# Crear gráfico
+plt.figure(figsize=(10, 6))
+plt.scatter(X_train, y_train, color='blue', label='Entrenamiento', alpha=0.7)
+plt.scatter(X_test, y_test, color='red', label='Prueba', alpha=0.7)
+plt.plot(X, modelo.predict(X), color='black', linewidth=2, label='Modelo')
+plt.xlabel('Años de Experiencia')
+plt.ylabel('Salario (miles MXN)')
+plt.title('Regresión Lineal: Experiencia vs Salario')
+plt.legend()
+plt.grid(True, alpha=0.3)
+plt.show()
 
-# 4. Resultados en tabla y valores
-# o Generar un DataFrame que contenga:
-
-# ▪ Experiencia
-
-# ▪ Salario real
-
-# ▪ Salario predicho
-
-# Mostrar el valor final de la pendiente y la intersección obtenidas por el
-# modelo.
-
-
-# Al final mostrar en otro gráfico los datos junto con la recta ajustada del
-# modelo.
-
-
-#resultado en tabla y valores
-
-
-tabla = pd.DataFrame({
-    "Experiencia": X_test.flatten(),
-    "Salario real (mil MXN)": y_test.flatten(),
-    "Salario predicho (mil MXN)": yPrediccion.flatten()
+# Tabla de resultados
+resultados = pd.DataFrame({
+    #Una sola dimension de arreglo
+    'Experiencia': X_test.flatten(),
+    'Salario_Real': y_test,
+    'Salario_Predicho': predicciones.round(1),
+    'Error': abs(y_test - predicciones).round(1)
 })
-tabla.sort_values(by="Experiencia", inplace=True)
-print("\nTabla de resultados:")
-print(tabla)
 
-# tabla = pd.DataFrame({
-#     "Experiencia": X_test.flatten(),
-#     "Salario real (mil MXN)": y_test.flatten(),
-#     "Salario predicho (mil MXN)": y_pred.flatten()
-# })
-# print("\nTabla de resultados:")
-# print(tabla)
+resultados = resultados.sort_values('Experiencia').reset_index(drop=True)
+print("\nTabla de resultados:")
+print(resultados)
+
+print(f"\nResumen:")
+print(f"- El modelo predice bastante bien (R² = {r2:.3f})")
+print(f"- Error promedio: {resultados['Error'].mean():.1f} mil MXN")
+print(f"- Por cada año de experiencia, el salario aumenta {modelo.coef_[0]:.1f} mil MXN")
+
+
 
 
