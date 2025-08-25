@@ -97,6 +97,9 @@ tabla = pd.DataFrame({
     "Salario real (mil MXN)": y_test.flatten(),
     "Salario predicho (mil MXN)": yPrediccion.flatten()
 })
+tabla.sort_values(by="Experiencia", inplace=True)
+print("\nTabla de resultados:")
+print(tabla)
 
 # tabla = pd.DataFrame({
 #     "Experiencia": X_test.flatten(),
